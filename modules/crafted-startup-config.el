@@ -318,10 +318,12 @@ starts.  See the variable documentation for
         (erase-buffer)
         (setq default-directory command-line-default-directory)
         (make-local-variable 'crafted-startup-screen-inhibit-startup-screen)
-        (when (version< emacs-version "31")
-          ;; Only before Emacs 31, variable removed in later versions
-          (if pure-space-overflow
-              (insert pure-space-overflow-message)))
+        ;; NOTE (Emacs 31.1): `pure-space-overflow' was removed; referencing it
+        ;; directly threw a void-variable error that aborted daemon startup.
+        ;; `bound-and-true-p' returns nil when the variable no longer exists,
+        ;; so the obsolete splash message is simply skipped on 31.1+.
+        (if (bound-and-true-p pure-space-overflow)
+            (insert pure-space-overflow-message))
         (unless concise
           (crafted-startup-splash-head))            ;; display the logo
         (apply #'fancy-splash-insert                ;; insert welcome text

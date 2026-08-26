@@ -146,11 +146,13 @@ also enables undo functionality if the window layout changes."
                (side . left)
                (window-width . 70)))
 
-;; turn on spell checking, if available.
-(with-eval-after-load 'ispell
-  (when (executable-find ispell-program-name)
-    (add-hook 'text-mode-hook #'flyspell-mode)
-    (add-hook 'prog-mode-hook #'flyspell-prog-mode)))
+;; turn on spell checking, if available, but not in daemon mode
+;; (no visible frames, and ispell-accept-output can loop on Emacs 30)
+(when (not (daemonp))
+  (with-eval-after-load 'ispell
+    (when (executable-find ispell-program-name)
+      (add-hook 'text-mode-hook #'flyspell-mode)
+      (add-hook 'prog-mode-hook #'flyspell-prog-mode))))
 
 
 

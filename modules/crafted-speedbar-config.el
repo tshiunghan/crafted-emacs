@@ -16,7 +16,13 @@
 
 ;;; Look & Feel
 ;; Auto-update when the attached frame changes directory
-(customize-set-variable 'speedbar-update-flag t)
+;; NOTE (Emacs 31.1): `customize-set-variable` / `setopt` trigger speedbar's
+;; `:set` function, which calls `speedbar-set-timer` on `speedbar-buffer` while
+;; it is still nil at config-load time, crashing init with
+;; "wrong-type-argument stringp nil".  `setq` stores the value without firing
+;; the `:set`, which is fine because the timer is started later by
+;; `speedbar-enable-update` when the frame actually opens.
+(setq speedbar-update-flag t)
 
 ;; Disable icon images, instead use text
 (customize-set-variable 'speedbar-use-images nil)
